@@ -70,6 +70,7 @@ docs/                          Architecture, safety, validation, results, securi
 | Security probe | `python security/web_probe.py http://127.0.0.1:8000` |
 | Blender render | `blender -b -P blender/build_cabin.py -- --scenario person_3B` |
 | Board benchmark | `python3 scripts/benchmark.py models/a.eim models/b.eim` (on the UNO Q) |
+| Training photos (optional Route B) | `python scripts/capture_images.py --session chairs_lamp_on` (saves to `datasets/raw/`, never committed) |
 | Record a board trace | `python3 scripts/record_trace.py --expected URGENT --name seat3B_lamp_on` (on the UNO Q) |
 
 ## 5. Workflow for every change

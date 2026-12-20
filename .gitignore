@@ -43,3 +43,6 @@ Thumbs.db
 
 # Blender backups
 *.blend1
+
+# Training photos for Edge Impulse (consented, never committed)
+/datasets/

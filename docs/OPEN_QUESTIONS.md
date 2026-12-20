@@ -17,6 +17,7 @@ Update the **Status** column with what you saw, the date and the version you che
 | Q10 | Is a Wi-Fi network available at the venue for the board and a phone, or do we run the board's own hotspot / USB networking? | Dashboard access during the demo. | Ask at check-in; bring a travel router as backup. | Iyad | OPEN |
 | Q11 | Thresholds in `policy.json` (scores, light, luma, distance, movement, temperature). | All PROVISIONAL. | Calibrate on the board per `docs/VALIDATION_PLAN.md`; record the values used. | Mohammed | OPEN |
 | Q12 | Smoke/gas sensor: exact model, supply voltage, output range, current draw. | Stays DISCONNECTED until verified; never 5 V into a 3.3 V pin. | Datasheet plus multimeter, reviewed by the hardware-safety-reviewer agent and a human. | Rayyan | BLOCKED (do not wire) |
+| Q13 | Does App Lab (0.5.0+) actually use a custom Edge Impulse model chosen in **Brick Configuration**? Some users report it being ignored after updates. | Route B (custom model) depends on it. | After Save, check `app.yaml` lists the model under the video object detection brick and the console shows its name. If not, use the `.eim` file with `"detector": "eim"`. | Mohammed | OPEN |
 
 ## Decided (kept for the record)
 

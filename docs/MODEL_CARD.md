@@ -16,6 +16,14 @@ Fill one column per model you benchmark. The policy does not change when the mod
 | Training data | Provider's dataset (see their licence) | See `DATA_CARD.md` |
 | Thresholds used | high `person_score_high`, uncertain `person_score_uncertain` | same keys, recalibrated |
 
+## How a custom model gets onto the board
+
+App Lab 0.5.0+: Video Object Detection brick → **AI models** → **Train New AI model** (opens Edge Impulse
+Studio) → label `person` → Image + Object Detection (FOMO is fastest) → **Deployment**, target Arduino UNO Q →
+**Build** → **Go to Arduino** → back in App Lab **Download** → **Brick Configuration** → select → **Save**
+([Edge Impulse guide](https://docs.edgeimpulse.com/hardware/deployments/run-arduino-app-lab)).
+Backup if App Lab ignores it (OPEN_QUESTIONS Q13): export the `.eim`, copy to `models/`, `"detector": "eim"`.
+
 ## Intended use
 
 Detect visible people in a small cabin as one input to a deterministic decision policy. Never used alone to
