@@ -1,0 +1,107 @@
+"""Loads the single versioned policy file and the seat-zone map.
+
+All thresholds live in config/policy.json. Nothing else in the code may hardcode
+a safety threshold.
+"""
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+_HERE = Path(__file__).resolve()
+
+
+def _default_config_dir() -> Path:
+    env = os.environ.get("CABINGUARD_CONFIG_DIR")
+    if env:
+        return Path(env)
+    # Repo layout: <repo>/python/cabinguard/config.py -> <repo>/config
+    for parent in _HERE.parents:
+        candidate = parent / "config"
+        if (candidate / "policy.json").exists():
+            return candidate
+    raise FileNotFoundError("config/policy.json not found; set CABINGUARD_CONFIG_DIR")
+
+
+@dataclass(frozen=True)
+class Zone:
+    id: str
+    row: int
+    side: str
+    rect: tuple[float, float, float, float]  # x, y, w, h
+    visible: bool
+
+    def contains(self, x: float, y: float) -> bool:
+        rx, ry, rw, rh = self.rect
+        return rx <= x < rx + rw and ry <= y < ry + rh
+
+
+@dataclass(frozen=True)
+class ZoneMap:
+    frame_width: int
+    frame_height: int
+    zones: tuple[Zone, ...]
+    camera: dict
+
+    def zone_for_box(self, box: tuple[float, float, float, float] | None) -> str:
+        """Map a detection box to a zone by its centre. Unknown boxes go to 'UNMAPPED'."""
+        if box is None:
+            return "UNMAPPED"
+        x, y, w, h = box
+        cx, cy = x + w / 2.0, y + h / 2.0
+        # Seats first, the aisle last, so a seat wins over the aisle strip.
+        for zone in sorted(self.zones, key=lambda z: z.id == "AISLE"):
+            if zone.contains(cx, cy):
+                return zone.id
+        return "UNMAPPED"
+
+    def with_visibility(self, overrides: dict[str, bool]) -> "ZoneMap":
+        zones = tuple(
+            Zone(z.id, z.row, z.side, z.rect, overrides.get(z.id, z.visible)) for z in self.zones
+        )
+        return ZoneMap(self.frame_width, self.frame_height, zones, self.camera)
+
+    def as_dict(self) -> dict:
+        return {
+            "frame_width": self.frame_width,
+            "frame_height": self.frame_height,
+            "camera": self.camera,
+            "zones": [
+                {"id": z.id, "row": z.row, "side": z.side, "rect": list(z.rect), "visible": z.visible}
+                for z in self.zones
+            ],
+        }
+
+
+def load_policy(config_dir: Path | None = None) -> dict[str, Any]:
+    path = (config_dir or _default_config_dir()) / "policy.json"
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    return {k: v for k, v in data.items() if not k.startswith("_")}
+
+
+def load_zones(config_dir: Path | None = None) -> ZoneMap:
+    path = (config_dir or _default_config_dir()) / "zones.json"
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    return zones_from_dict(data)
+
+
+def zones_from_dict(data: dict) -> ZoneMap:
+    zones = tuple(
+        Zone(
+            id=str(z["id"]),
+            row=int(z.get("row", 0)),
+            side=str(z.get("side", "-")),
+            rect=tuple(float(v) for v in z["rect"]),  # type: ignore[arg-type]
+            visible=bool(z.get("visible", True)),
+        )
+        for z in data["zones"]
+    )
+    ids = [z.id for z in zones]
+    if len(ids) != len(set(ids)):
+        raise ValueError("zone ids must be unique")
+    return ZoneMap(int(data["frame_width"]), int(data["frame_height"]), zones, dict(data.get("camera", {})))

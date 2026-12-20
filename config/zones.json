@@ -1,0 +1,15 @@
+{
+  "_status": "PROVISIONAL: replace the rectangles with the measured seat map after the camera is mounted (build guide step B7)",
+  "frame_width": 640,
+  "frame_height": 480,
+  "camera": {"height_m": 1.9, "tilt_deg": 35, "hfov_deg": 70},
+  "zones": [
+    {"id": "1A", "row": 1, "side": "A", "rect": [20, 300, 280, 180], "visible": true},
+    {"id": "1B", "row": 1, "side": "B", "rect": [340, 300, 280, 180], "visible": true},
+    {"id": "2A", "row": 2, "side": "A", "rect": [80, 180, 220, 120], "visible": true},
+    {"id": "2B", "row": 2, "side": "B", "rect": [340, 180, 220, 120], "visible": true},
+    {"id": "3A", "row": 3, "side": "A", "rect": [140, 90, 160, 90], "visible": true},
+    {"id": "3B", "row": 3, "side": "B", "rect": [340, 90, 160, 90], "visible": true},
+    {"id": "AISLE", "row": 0, "side": "-", "rect": [300, 90, 40, 390], "visible": true}
+  ]
+}

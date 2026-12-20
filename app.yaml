@@ -1,0 +1,12 @@
+# PROVISIONAL App Lab manifest. Regenerate or validate with the installed App Lab
+# (App Lab > My Apps, or `arduino-app-cli app new`) and keep only the keys it uses.
+# Our dashboard is served by python/cabinguard/web.py on port 8080.
+# To use the built-in YoloX Nano brick instead of an Edge Impulse .eim file, add
+# the video object detection brick here exactly as App Lab writes it when you add
+# the brick in the UI (see docs/OPEN_QUESTIONS.md Q1).
+name: Skooly CabinGuard
+description: Offline trip-end cabin clearance check for school buses
+icon: 🚌
+ports:
+  - 8080
+bricks: []

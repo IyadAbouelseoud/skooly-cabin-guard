@@ -1,0 +1,32 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install test tools
+        run: pip install pytest ruff
+      - name: Lint
+        run: ruff check python sim scripts security tools tests blender
+      - name: Unit, scenario, trace-replay, fuzz and web API tests
+        run: python -m pytest -q
+      - name: Simulated trials and results card
+        run: |
+          python scripts/sim_trials.py --runs 3 --out /tmp/sim_trials.csv
+          python scripts/make_results_card.py /tmp/sim_trials.csv /tmp/card.svg
+      - name: Public repo hygiene (no private files, secrets, personal data or model binaries)
+        run: python scripts/check_repo_hygiene.py

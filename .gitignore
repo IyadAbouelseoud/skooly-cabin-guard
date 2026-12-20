@@ -1,0 +1,45 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Raw or private data (never commit camera images of people)
+/data/raw/
+/data/processed/
+/data/annotations/private/
+/media/private/
+*.mp4
+*.mov
+*.avi
+
+# Runtime state
+/data/*.db
+/data/*.db-*
+/data/*.jsonl
+/results/*.csv
+!/results/example_*.csv
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+
+# Edge Impulse model binaries (download per board; licence-check before committing)
+*.eim
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Internal Skooly documents and KAUST workshop slides: keep local only
+/references/
+
+# Blender backups
+*.blend1

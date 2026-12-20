@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" font-family="Inter,Segoe UI,Arial,sans-serif">
+<rect width="960" height="300" rx="18" fill="#0b1220"/>
+<text x="32" y="50" fill="#fff" font-size="26" font-weight="700">Skooly CabinGuard: simulator trials</text>
+<rect x="32" y="66" width="325" height="26" rx="13" fill="#b45309"/>
+<text x="46" y="84" fill="#fff" font-size="14" font-weight="600">SIMULATED: logic test, not camera accuracy</text>
+<rect x="32" y="112" width="212" height="128" rx="14" fill="#111a2e" stroke="#1d4ed8" stroke-width="2"/>
+<text x="48" y="140" fill="#9fb0cc" font-size="14">Person trials</text>
+<text x="48" y="188" fill="#fff" font-size="30" font-weight="700">9/9 URGENT</text>
+<text x="48" y="220" fill="#9fb0cc" font-size="13">0 recheck</text>
+<rect x="260" y="112" width="212" height="128" rx="14" fill="#111a2e" stroke="#047857" stroke-width="2"/>
+<text x="276" y="140" fill="#9fb0cc" font-size="14">Missed people</text>
+<text x="276" y="188" fill="#fff" font-size="30" font-weight="700">0</text>
+<text x="276" y="220" fill="#9fb0cc" font-size="13">must be 0</text>
+<rect x="488" y="112" width="212" height="128" rx="14" fill="#111a2e" stroke="#0f766e" stroke-width="2"/>
+<text x="504" y="140" fill="#9fb0cc" font-size="14">Empty trials</text>
+<text x="504" y="188" fill="#fff" font-size="30" font-weight="700">6/42 clear</text>
+<text x="504" y="220" fill="#9fb0cc" font-size="13">36 recheck, 0 false urgent</text>
+<rect x="716" y="112" width="212" height="128" rx="14" fill="#111a2e" stroke="#7c3aed" stroke-width="2"/>
+<text x="732" y="140" fill="#9fb0cc" font-size="14">End trip to alert</text>
+<text x="732" y="188" fill="#fff" font-size="30" font-weight="700">2200 ms</text>
+<text x="732" y="220" fill="#9fb0cc" font-size="13">p95 2200 ms</text>
+<text x="32" y="276" fill="#6b7a99" font-size="13">54 checks · model(s): SIMULATED-detector · inference p50 120 ms</text>
+</svg>
