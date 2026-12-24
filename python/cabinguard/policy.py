@@ -51,6 +51,7 @@ def zone_statuses(evidence: ScanEvidence, zones: ZoneMap, policy: dict[str, Any]
 def decide(evidence: ScanEvidence, zones: ZoneMap, policy: dict[str, Any]) -> Decision:
     statuses = zone_statuses(evidence, zones, policy)
     reasons: list[Reason] = []
+    items = tuple(sorted(k for k, hits in evidence.item_hits.items() if hits >= int(policy["item_min_hits"])))
 
     rise = temperature_rise_c_per_min(evidence.temps)
     latest_temp = evidence.temps[-1][1] if evidence.temps else None
@@ -64,7 +65,7 @@ def decide(evidence: ScanEvidence, zones: ZoneMap, policy: dict[str, Any]) -> De
         heat = heat_rising or temp_high
         if heat:
             reasons.append(Reason.HEAT_RISING if heat_rising else Reason.TEMP_HIGH)
-        return Decision(State.URGENT, tuple(reasons), statuses, heat_escalation=heat)
+        return Decision(State.URGENT, tuple(reasons), statuses, heat_escalation=heat, items=items)
 
     # 2. Cannot see or cannot reach the sensors -> FAULT.
     if evidence.camera_fault:
@@ -74,7 +75,7 @@ def decide(evidence: ScanEvidence, zones: ZoneMap, policy: dict[str, Any]) -> De
     if evidence.bridge_lost:
         reasons.append(Reason.BRIDGE_LOST)
     if reasons:
-        return Decision(State.FAULT, tuple(reasons), statuses)
+        return Decision(State.FAULT, tuple(reasons), statuses, items=items)
 
     # 3. Any doubt -> RECHECK.
     if evidence.not_stationary:
@@ -95,13 +96,16 @@ def decide(evidence: ScanEvidence, zones: ZoneMap, policy: dict[str, Any]) -> De
         reasons.append(Reason.ZONE_NOT_VISIBLE)
     for issue in sorted(set(evidence.sensor_issues.values()), key=lambda r: r.value):
         reasons.append(issue)
+    if items:
+        # A seat with a bag on it is not an empty seat, and a bag can hide a small child.
+        reasons.append(Reason.ITEM_LEFT)
     if evidence.distance_near:
         reasons.append(Reason.DISTANCE_NEAR_OBJECT)
     if temp_high or heat_rising:
         # Heat without a person is an environmental warning, never proof of occupancy.
         reasons.append(Reason.TEMP_HIGH if temp_high else Reason.HEAT_RISING)
     if reasons:
-        return Decision(State.RECHECK, tuple(dict.fromkeys(reasons)), statuses)
+        return Decision(State.RECHECK, tuple(dict.fromkeys(reasons)), statuses, items=items)
 
     # 4. Every check passed -> CLEAR_CANDIDATE (machine assessment only).
     return Decision(State.CLEAR_CANDIDATE, (Reason.ALL_CHECKS_PASSED,), statuses)

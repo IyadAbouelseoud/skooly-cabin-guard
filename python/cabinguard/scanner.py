@@ -78,6 +78,7 @@ def run_scan(detector: PersonDetector, hw: HardwareLink, zones: ZoneMap, policy:
     high = float(policy["person_score_high"])
     uncertain = float(policy["person_score_uncertain"])
     min_hits = int(policy["person_min_hits"])
+    item_labels, item_score = set(policy["item_labels"]), float(policy["item_score_min"])
     last_seq: Optional[int] = None
     last_new_frame_ms = ev.started_ms
 
@@ -111,9 +112,11 @@ def run_scan(detector: PersonDetector, hw: HardwareLink, zones: ZoneMap, policy:
                 if frame.frame_luma is not None:
                     ev.luma_min = frame.frame_luma if ev.luma_min is None else min(ev.luma_min, frame.frame_luma)
                 for det in frame.detections:
+                    zone = zones.zone_for_box(det.box)
+                    if det.label in item_labels and det.score >= item_score:
+                        ev.item_hits[(zone, det.label)] = ev.item_hits.get((zone, det.label), 0) + 1
                     if det.label not in PERSON_LABELS:
                         continue
-                    zone = zones.zone_for_box(det.box)
                     ev.max_person_score = max(ev.max_person_score, det.score)
                     if det.score >= high:
                         ev.person_hits[zone] = ev.person_hits.get(zone, 0) + 1

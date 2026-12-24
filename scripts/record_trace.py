@@ -44,7 +44,7 @@ def main() -> int:
         raise SystemExit("--name: letters, digits and _ only")
 
     policy = load_policy()
-    det, hw = make_detector(policy, ROOT), BridgeHardware()
+    det, hw = make_detector(policy), BridgeHardware()
     det.start()
     t0 = time.monotonic()
     frames, snaps, last_seq = [], [], None

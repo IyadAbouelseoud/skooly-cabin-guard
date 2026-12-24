@@ -39,7 +39,7 @@ vision/*, hardware/*, sim/* ← adapters (swap without touching the logic)
 ```
 
 The same `CabinGuardService` runs in the simulator (mock adapters, real or fake clock) and on the board
-(brick or `.eim` detector, Bridge link). Only adapters differ, which is why the simulator results are a
+(image brick + camera loop, Bridge link). Only adapters differ, which is why the simulator results are a
 meaningful test of the logic.
 
 ## Alarm pattern contract (`alerts.py` ↔ `sketch.ino`)
@@ -86,8 +86,8 @@ No internet is needed at any point of a check. The outbox only syncs when a URL 
 | Board image (Debian) | | |
 | Arduino App Lab | | |
 | Object detection brick / model | | |
-| Edge Impulse SDK / `.eim` file + SHA-256 | | |
+| Custom Edge Impulse model, if used | | |
 | Arduino_RouterBridge / Arduino_Modulino library | | |
 | Python | | |
 
-`python3 scripts/benchmark.py --system-only` writes most of this to `results/system_info.json`.
+Fill this in on the board, from App Lab's settings page.

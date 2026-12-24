@@ -32,11 +32,12 @@ Source: `results/trials_board.csv`, card `results/results_card.svg`, model `____
 | End trip → alert, p50 / p95 | __ ms / __ ms |
 | Heartbeat-loss → MCU FAULT | __ / 3, within __ s |
 
-## 3. Model benchmark (MEASURED, `results/benchmark.csv`)
+## 3. AI time per picture on the board (MEASURED, from the driver screen)
 
-| Model | Size | p50 | p95 | FPS | Peak RAM | SoC temp after |
-|---|---|---|---|---|---|---|
-| | | | | | | |
+| Model | Typical | Slow | Checks |
+|---|---|---|---|
+| Built-in YoloX Nano | __ ms | __ ms | |
+| Our own model, if used | __ ms | __ ms | |
 
 ## 4. Privacy and security (MEASURED)
 

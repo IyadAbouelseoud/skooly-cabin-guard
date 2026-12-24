@@ -1,0 +1,4 @@
+name: CabinGuard Parts Test
+description: Run this first. Checks every plug-in part, with no camera and no AI.
+icon: 🔌
+bricks: []

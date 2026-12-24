@@ -1,7 +1,7 @@
 # models/
 
-Put the Edge Impulse `.eim` file(s) here on the board, then `chmod +x models/*.eim` and set
-`"detector": "eim"` and `"eim_model": "<file>.eim"` in `config/policy.json`.
+Empty on purpose. The app uses the detector that App Lab installs on the board (YoloX Nano).
 
-`.eim` files are not committed (`.gitignore`, CI hygiene check). Record each file's name and SHA-256 in
-`docs/MODEL_CARD.md` and the benchmark in `results/benchmark.csv` (`scripts/benchmark.py`).
+If you train your own model in Edge Impulse, choose it in App Lab: Object Detection brick → AI models.
+No code changes. Then put a copy of the `.eim` file here, because the hackathon asks for model files
+in the repo, and write its source and licence in `docs/MODEL_CARD.md`.

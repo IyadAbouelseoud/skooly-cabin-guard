@@ -1,9 +1,12 @@
 """Interface to the MCU side (Modulino sensors and local alert outputs)."""
 from __future__ import annotations
 
-from typing import Protocol
+from typing import Optional, Protocol
 
 from ..contracts import SensorSnapshot
+
+# Same order as the bits in get_parts() in sketch/sketch.ino.
+PARTS = ("thermo", "distance", "movement", "light", "buzzer", "pixels", "vibro")
 
 
 class HardwareLink(Protocol):
@@ -14,5 +17,13 @@ class HardwareLink(Protocol):
         ...
 
     def heartbeat(self, counter: int) -> bool: ...
+
+    def parts(self) -> dict[str, Optional[bool]]:
+        """Which Modulinos answered. None means we could not ask."""
+        ...
+
+    def test_outputs(self) -> bool:
+        """Lights, beep and vibration for three seconds."""
+        ...
 
     def health(self) -> dict: ...

@@ -80,3 +80,14 @@ def test_dashboard_served(server):
     base, _ = server
     code, headers, body = call(base + "/")
     assert code == 200 and b"CabinGuard" in body
+
+
+def test_setup_page_routes(server):
+    base, svc = server
+    assert json.loads(call(base + "/api/setup")[2])["parts"]["thermo"] is True
+    assert call(base + "/api/view.jpg")[0] == 404  # the simulator has no camera
+    assert call(base + "/api/test_outputs", "POST", {})[0] == 200
+    assert call(base + "/api/zones", "POST", {"pin": "0000", "zones": {}})[0] == 409
+    ok = {"pin": svc.policy["confirm_pin"], "zones": {"1A": [10, 10, 100, 100]}}
+    assert call(base + "/api/zones", "POST", ok)[0] == 200
+    assert call(base + "/setup.html")[0] == 200

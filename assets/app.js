@@ -3,37 +3,37 @@
 
 const I18N = {
   en: {
-    tagline: "Skooly records who boarded. CabinGuard checks the cabin is clear.",
-    local: "LOCAL MODE: no internet needed", simulated: "SIMULATED DATA", why: "Why this result",
+    tagline: "Skooly knows who got on. CabinGuard checks nobody is left behind.",
+    setup: "Setup", pin: "Driver PIN", view: "What the AI sees", viewHint: "Outlines only. The real picture never leaves the board and is never saved.", lItem: "Bag left", judges: "Numbers and proof", local: "Works without internet", simulated: "Practice: pretend sensors", why: "Why this result",
     trial: "Test trial label", notTrial: "Not a test trial", truthPerson: "Person really present",
     truthEmpty: "Cabin really empty", endTrip: "End trip and check cabin", ack: "Acknowledge alert",
-    hazard: "The person has been helped off the bus", confirm: "I physically checked the cabin",
+    hazard: "The person has been helped off the bus", confirm: "I walked the bus. Nobody is inside.",
     close: "Close trip", cabin: "Cabin seat map", cabinHint: "Back of the bus at the top, camera at the front (bottom).",
     lPerson: "Person", lUncertain: "Uncertain", lClear: "Seen empty", lHidden: "Not visible", lUnknown: "Not checked",
     scenario: "Simulator scenario", sensors: "Sensors", metrics: "Measured on this run", evidence: "Evidence and sync",
-    timeline: "Event timeline (tamper-evident)", front: "FRONT: camera", aisle: "aisle",
+    timeline: "Tamper-evident log", front: "FRONT: camera", aisle: "aisle",
     privacy: "No faces, no identities, no video stored or sent. A human always confirms the inspection.",
-    expected: "Expected result", noReasons: "Press End trip to run the cabin check.",
+    expected: "Expected result", noReasons: "At the last stop, press End trip.",
     temp: "Air temperature", hum: "Humidity", light: "Light (relative)", dist: "Distance, seat 1A",
-    move: "Movement", missing: "missing", stale: "stale", endToAlert: "End trip to alert",
-    detToAlert: "Detection to alert", inferP50: "Inference p50", inferP95: "Inference p95",
-    frames: "Good frames checked", scanTime: "Scan duration", model: "Model", bridge: "MCU link",
+    move: "Movement", missing: "missing", stale: "stale", endToAlert: "Button to answer",
+    detToAlert: "Person seen to alarm", inferP50: "AI time per picture (typical)", inferP95: "AI time per picture (slow)",
+    frames: "Pictures checked", scanTime: "Scan duration", model: "Model", bridge: "MCU link",
     outbox: "Waiting to sync", synced: "Synced to Skooly", online: "Skooly server", chain: "Log integrity",
     chainOk: "intact", chainBad: "TAMPERED at event", escalated: "Escalated to the school: no one acknowledged",
     heat: "Heat escalation", lang: "العربية", rise: "Temp trend",
   },
   ar: {
-    tagline: "سكولي يسجّل من صعد. كابن قارد يتحقق من خلو المقصورة.",
-    local: "وضع محلي: لا حاجة للإنترنت", simulated: "بيانات محاكاة", why: "سبب النتيجة",
+    tagline: "سكولي يعرف من صعد، وكابن قارد يتأكد أن لا أحد بقي في الحافلة.",
+    setup: "الإعداد", pin: "رمز السائق", view: "ما يراه الذكاء الاصطناعي", viewHint: "خطوط فقط. الصورة الحقيقية لا تغادر اللوحة ولا تُحفظ أبداً.", lItem: "حقيبة متروكة", judges: "الأرقام والأدلة", local: "يعمل بدون إنترنت", simulated: "تدريب: مستشعرات وهمية", why: "سبب النتيجة",
     trial: "تصنيف التجربة", notTrial: "ليست تجربة اختبار", truthPerson: "يوجد شخص فعلاً",
     truthEmpty: "المقصورة فارغة فعلاً", endTrip: "إنهاء الرحلة وفحص المقصورة", ack: "تأكيد استلام التنبيه",
-    hazard: "تم إنزال الشخص من الحافلة", confirm: "فحصت المقصورة بنفسي",
+    hazard: "تم إنزال الشخص من الحافلة", confirm: "تفقّدت الحافلة ولا أحد فيها",
     close: "إغلاق الرحلة", cabin: "خريطة مقاعد المقصورة", cabinHint: "مؤخرة الحافلة في الأعلى، والكاميرا في المقدمة (الأسفل).",
     lPerson: "شخص", lUncertain: "غير مؤكد", lClear: "شوهد فارغاً", lHidden: "غير مرئي", lUnknown: "لم يُفحص",
     scenario: "سيناريو المحاكاة", sensors: "المستشعرات", metrics: "قياسات هذا الفحص", evidence: "الأدلة والمزامنة",
     timeline: "سجل الأحداث (مقاوم للتلاعب)", front: "المقدمة: الكاميرا", aisle: "الممر",
     privacy: "لا وجوه ولا هويات ولا فيديو يُحفظ أو يُرسل. الإنسان يؤكد الفحص دائماً.",
-    expected: "النتيجة المتوقعة", noReasons: "اضغط إنهاء الرحلة لبدء فحص المقصورة.",
+    expected: "النتيجة المتوقعة", noReasons: "عند آخر محطة، اضغط إنهاء الرحلة.",
     temp: "حرارة الهواء", hum: "الرطوبة", light: "الإضاءة (نسبية)", dist: "المسافة، المقعد 1A",
     move: "الحركة", missing: "مفقود", stale: "قديم", endToAlert: "من إنهاء الرحلة إلى التنبيه",
     detToAlert: "من الرصد إلى التنبيه", inferP50: "زمن الاستدلال p50", inferP95: "زمن الاستدلال p95",
@@ -83,19 +83,31 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+function seatState(s, id) {
+  const st = s.zones[id] || "unknown";
+  return st !== "person" && (s.items || []).some((i) => i.zone === id) ? "item" : st;
+}
+
+function renderView(s) {
+  $("viewSeats").innerHTML = s.zone_map.zones.filter((z) => z.row > 0).map((z) => {
+    const [x, y, w, h] = z.rect.map(Number);
+    return `<rect class="s-${seatState(s, z.id)}" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text x="${x + 8}" y="${y + h - 10}">${esc(z.id)}</text>`;
+  }).join("");
+}
+
 function renderCabin(s) {
   const zones = s.zone_map.zones;
   const rows = [...new Set(zones.filter((z) => z.row > 0).map((z) => z.row))].sort((a, b) => b - a);
-  const aisle = s.zones.AISLE;
+  const aisle = seatState(s, "AISLE");
   const seat = (id) => {
-    const st = s.zones[id] || "unknown";
-    return `<div class="seat z-${st}" title="${esc(id)}: ${esc(st)}">${esc(id)}</div>`;
+    const item = (s.items || []).find((i) => i.zone === id);
+    return `<div class="seat z-${seatState(s, id)}">${esc(id)}${item ? `<small>${esc(item.label)}</small>` : ""}</div>`;
   };
   let html = "";
   for (const r of rows) {
     const a = zones.find((z) => z.row === r && z.side === "A");
     const b = zones.find((z) => z.row === r && z.side === "B");
-    html += `<div class="row">${a ? seat(a.id) : "<div></div>"}<div class="aisle z-${aisle || "unknown"}">${t("aisle")}</div>${b ? seat(b.id) : "<div></div>"}</div>`;
+    html += `<div class="row">${a ? seat(a.id) : "<div></div>"}<div class="aisle z-${aisle}">${t("aisle")}</div>${b ? seat(b.id) : "<div></div>"}</div>`;
   }
   html += `<div class="front">${t("front")}</div>`;
   $("cabin").innerHTML = html;
@@ -120,6 +132,7 @@ function render(s) {
   $("hazardRow").hidden = s.state !== "URGENT";
   $("closeBtn").hidden = s.state !== "HUMAN_CONFIRMED";
   renderCabin(s);
+  renderView(s);
 
   const sn = s.sensors || {};
   table($("sensors"), [
@@ -171,6 +184,15 @@ async function poll() {
   }
 }
 
+// The outline picture is only asked for while this page is open, so the board saves work otherwise.
+function loadView() {
+  if (document.hidden) { setTimeout(loadView, 1000); return; }
+  const next = new Image();
+  next.onload = () => { $("view").src = next.src; $("viewCard").hidden = false; setTimeout(loadView, 300); };
+  next.onerror = () => setTimeout(loadView, 2000);
+  next.src = `/api/view.jpg?t=${Date.now()}`;
+}
+
 async function loadScenarios() {
   try {
     const data = await api("/api/sim/scenarios");
@@ -214,6 +236,7 @@ $("langBtn").addEventListener("click", () => {
 
 applyLang();
 loadScenarios();
+loadView();
 poll();
 refreshTimeline();
 setInterval(poll, 500);

@@ -1,9 +1,0 @@
-# Core engine, simulator and dashboard: Python 3.11+ standard library only. Nothing to install.
-#
-# Optional, on the UNO Q, only for the Edge Impulse .eim route (install at home, before going offline):
-#   edge_impulse_linux
-#   opencv-python-headless
-#
-# Development only:
-#   pytest
-#   ruff

@@ -19,9 +19,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install test tools
-        run: pip install pytest ruff
+        run: pip install pytest ruff numpy opencv-python-headless
       - name: Lint
-        run: ruff check python sim scripts security tools tests blender
+        run: ruff check python sim scripts security tools tests blender rehearsal parts-test
       - name: Unit, scenario, trace-replay, fuzz and web API tests
         run: python -m pytest -q
       - name: Simulated trials and results card

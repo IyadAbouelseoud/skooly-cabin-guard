@@ -1,8 +1,8 @@
 """Link to the STM32 sketch through the official App Lab Bridge.
 
-PROVISIONAL: `from arduino.app_utils import Bridge` and `Bridge.call(name, *args)`
-follow public UNO Q examples; confirm against the installed App Lab before the
-demo (docs/OPEN_QUESTIONS.md Q3). Never open /dev/ttyHS1 or Serial1 directly.
+`Bridge.call(name, *args)` is Arduino's documented call (app-bricks-py, arduino.app_utils).
+Never open /dev/ttyHS1 or Serial1 directly. For the first two or three seconds after a start
+the sketch may not answer yet; those calls fail, and the next tick tries again.
 
 The sketch answers `get_snapshot` with a short CSV string (< 256 bytes):
     "t_c,rh,light_rel,dist_mm,move_g,flags,age_ms"
@@ -12,8 +12,12 @@ from __future__ import annotations
 
 import math
 import time
+from typing import Any, Optional
 
 from ..contracts import SensorReading, SensorSnapshot
+from .base import PARTS
+
+CALL_TIMEOUT_S = 2  # the sketch answers in milliseconds; do not let a dead link freeze the app
 
 FIELDS = ("thermo_c", "humidity", "light_rel", "distance_mm", "movement_g")
 FLAG_BITS = {"thermo_c": 0, "light_rel": 1, "distance_mm": 2, "movement_g": 3, "humidity": 4}
@@ -51,34 +55,42 @@ class BridgeHardware:
         except Exception as exc:  # noqa: BLE001
             self._error = f"{type(exc).__name__}: {exc}"
 
-    def _call(self, name: str, *args):
+    def _call(self, name: str, *args) -> tuple[bool, Any]:
+        """(True, reply) or (False, None). The last error is kept for the setup page."""
         if self._bridge is None:
-            raise RuntimeError(self._error or "Bridge unavailable")
-        return self._bridge.call(name, *args)
+            return False, None
+        try:
+            reply = self._bridge.call(name, *args, timeout=CALL_TIMEOUT_S)
+        except Exception as exc:  # noqa: BLE001
+            self._error = f"{type(exc).__name__}: {exc}"
+            return False, None
+        self._error = ""
+        return True, reply
 
     def read_snapshot(self) -> SensorSnapshot:
         now = int(time.monotonic() * 1000)
-        try:
-            return parse_snapshot(self._call("get_snapshot"), now)
-        except Exception as exc:  # noqa: BLE001 - missing is never zero
-            self._error = f"{type(exc).__name__}: {exc}"
-            return SensorSnapshot(captured_ms=now, bridge_ok=False, mcu_ok=False)
+        ok, text = self._call("get_snapshot")
+        if ok:
+            try:
+                return parse_snapshot(text, now)
+            except ValueError as exc:  # missing is never zero
+                self._error = str(exc)
+        return SensorSnapshot(captured_ms=now, bridge_ok=False, mcu_ok=False)
+
+    def parts(self) -> dict[str, Optional[bool]]:
+        ok, bits = self._call("get_parts")
+        if not ok:
+            return dict.fromkeys(PARTS)
+        return {name: bool(int(bits) >> i & 1) for i, name in enumerate(PARTS)}
 
     def set_alert(self, pattern: int) -> bool:
-        try:
-            self._call("set_alert", int(pattern))
-            return True
-        except Exception as exc:  # noqa: BLE001
-            self._error = f"{type(exc).__name__}: {exc}"
-            return False
+        return self._call("set_alert", int(pattern))[0]
+
+    def test_outputs(self) -> bool:
+        return self._call("test_outputs")[0]
 
     def heartbeat(self, counter: int) -> bool:
-        try:
-            self._call("heartbeat", int(counter) % 100000)
-            return True
-        except Exception as exc:  # noqa: BLE001
-            self._error = f"{type(exc).__name__}: {exc}"
-            return False
+        return self._call("heartbeat", int(counter) % 100000)[0]
 
     def health(self) -> dict:
         return {"ok": self._bridge is not None and not self._error, "detail": self._error or "ok"}

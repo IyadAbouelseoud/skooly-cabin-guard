@@ -56,6 +56,11 @@ def make_handler(service: CabinGuardService, assets: Path = ASSETS_DIR,
             if url.path == "/api/verify_chain":
                 ok, bad, n = service.store.verify_chain()
                 return self._json(200, {"ok": ok, "first_bad_event": bad, "events": n})
+            if url.path == "/api/setup":
+                return self._json(200, service.setup_info())
+            if url.path == "/api/view.jpg":
+                jpg = service.view_jpeg()
+                return self._send(200, jpg, "image/jpeg") if jpg else self._json(404, {"error": "no view yet"})
             if url.path == "/api/sim/scenarios" and sim_hooks:
                 return self._json(200, sim_hooks["list"]({}))
             rel = "index.html" if url.path in ("/", "") else url.path.lstrip("/")
@@ -89,6 +94,10 @@ def make_handler(service: CabinGuardService, assets: Path = ASSETS_DIR,
                     service.confirm(str(body.get("pin", "")), bool(body.get("hazard_resolved", False)))
                 elif path == "/api/close":
                     service.close_trip()
+                elif path == "/api/test_outputs":
+                    service.test_outputs()
+                elif path == "/api/zones":
+                    service.save_zones(str(body.get("pin", "")), body.get("zones"))
                 elif path == "/api/sim/scenario" and sim_hooks:
                     sim_hooks["set"](body)
                 else:

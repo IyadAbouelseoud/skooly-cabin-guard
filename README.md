@@ -5,102 +5,82 @@
 ![offline](https://img.shields.io/badge/runs-100%25%20offline-0f766e)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
-**Skooly records who boarded. CabinGuard checks that nobody is left behind.**
+**Skooly knows who got on the bus. CabinGuard checks that nobody is left on it.**
 
-CabinGuard is an offline, on-device end-of-trip cabin check for school buses, built on the Arduino UNO Q
-for the KAUST Edge AI for Smart Cities Hackathon 2027 (theme: smart health and urban wellbeing).
-When the driver ends a trip, the board waits for the bus to be still, sweeps the cabin with a camera and a
-person detector, cross-checks light, motion, distance and temperature sensors, and gives one of four answers:
+At the last stop the driver presses one button. A camera and an AI model on an Arduino UNO Q look at every
+seat, and the lights, a buzzer and a screen give one of four answers. It works without internet, and a trip
+never closes until a person has walked the bus.
 
-| Result | Meaning | What happens |
+![The CabinGuard idea: a parked school bus with one passenger left in seat 3B](media/renders/hero.png)
+<sub>Blender picture made by `blender/build_bus.py`. It shows the idea. It is not a photo or a test result.</sub>
+
+| Answer | When | What happens |
 |---|---|---|
-| 🔴 **URGENT** | A person was seen repeatedly | Red light, buzzer, vibration; escalates if nobody acknowledges |
-| 🟠 **RECHECK** | The system is not sure (dark, blocked, hidden seat, motion, missing sensor, heat) | Driver walks the aisle |
-| 🩵 **CLEAR CANDIDATE** | Every check passed | Driver still confirms the walk-through with a PIN |
-| 🟣 **FAULT** | Camera, model or MCU link failed | Trip stays open; MCU shows FAULT on its own |
+| 🔴 **URGENT** | A person was seen | Red lights, beeps, vibration. If nobody reacts, it gets louder and is logged for the school |
+| 🟠 **NOT SURE** (`RECHECK`) | Too dark, camera covered, bag on a seat, bus moving, sensor missing, cabin hot | The driver looks |
+| 🩵 **LOOKS EMPTY** (`CLEAR_CANDIDATE`) | Every check passed | The driver still walks the bus and types a PIN |
+| 🟣 **FAULT** | Camera, AI or Arduino link failed | The trip stays open |
 
-It never shows a green "all clear" by itself, and a trip can only close after a human confirms a physical inspection.
+Built for the KAUST Edge AI for Smart Cities Hackathon 2027.
 
-![CabinGuard digital twin: URGENT, a passenger left in seat 3B (synthetic render)](media/renders/cabin_person_3B.png)
-<sub>Synthetic Blender render generated from `config/zones.json` by `blender/build_cabin.py`. Not a photo or a detection result.</sub>
+## Try it
 
-## Why it is different
-
-- **Refuses to guess.** 17 distinct reasons for RECHECK or FAULT. Missing data is never read as zero, and a dark or blocked camera can never produce a clear.
-- **Edge-only by design.** Camera, inference, decision, alarm and logs all run on the UNO Q. No internet, no cloud, no video leaves the board.
-- **Two brains, one fail-safe.** Linux (QRB2210) sees and decides; the STM32 MCU drives the alarm and switches to FAULT by itself if Linux stops sending heartbeats.
-- **Proof, not promises.** Every result is written to a tamper-evident hash-chained log; trials export to a results card; real board runs are recorded as traces and replayed in CI.
-- **Bilingual.** Dashboard and reasons in Arabic and English.
-- **Privacy first.** No face recognition, no identities, no frames written to disk (there is a script that proves it).
-
-## Quick start (laptop, no hardware, about 2 minutes)
+**Pretend camera, nothing to install** (Python 3.11 or newer):
 
 ```bash
 git clone https://github.com/iyadabouelseoud/skooly-cabin-guard.git
 cd skooly-cabin-guard
-python3 sim/run_sim.py                 # open http://127.0.0.1:8000
+python3 sim/run_sim.py                 # open http://127.0.0.1:8000 and choose a scenario
 ```
 
-Pick a scenario (for example *Passenger left in seat 3B* or *Camera lens covered*), press **End trip and check cabin** and watch the decision.
-Everything in the simulator is labelled **SIMULATED**. Python 3.11+ and no extra packages.
-
-Run the checks:
+**Your webcam and the real AI, no Arduino:** on Windows, double-click `rehearsal/START_WINDOWS.bat`. Elsewhere:
 
 ```bash
-pip install pytest && python -m pytest -q          # 90+ tests: rules, 18 scenarios, trace replay, fuzzing, web API
-python scripts/sim_trials.py && python scripts/make_results_card.py results/example_sim_trials.csv results/example_sim_results_card.svg
+pip install -r rehearsal/requirements.txt && python rehearsal/run.py
 ```
 
-Optional mock Skooly server to show store-and-forward sync when the network returns:
-
-```bash
-python tools/mock_skooly.py &                       # http://127.0.0.1:8090
-python3 sim/run_sim.py --sync-url http://127.0.0.1:8090/api/cabinguard/events
-```
-
-## On the Arduino UNO Q
-
-See [docs/BOARD_SETUP.md](docs/BOARD_SETUP.md). In short: copy this repo into `/home/arduino/ArduinoApps/cabinguard`,
-open it in Arduino App Lab, run it, and open `http://<board-ip>:8080`. The MCU sketch is in `sketch/`.
+**On the Arduino UNO Q:** follow [docs/BOARD_SETUP.md](docs/BOARD_SETUP.md). You import two zip files in Arduino App Lab.
 
 ## How it works
 
 ```
-USB camera ──► detector (YoloX Nano brick or Edge Impulse .eim, on the Cortex-A53 CPU)
-                    │ person boxes + score + frame time + brightness
-                    ▼
-Modulinos ──► STM32 sketch ──Bridge──► scanner ──► policy.decide() ──► state machine ──► alerts (Bridge → MCU)
- thermo, light,        ▲  heartbeat        evidence     deterministic rules     human PIN gate      Pixels, Buzzer, Vibro
- distance, movement    └── FAULT on timeout                                         │
-                                                                                   ▼
-                                                       SQLite hash-chained log ──► outbox ──► Skooly (when online)
-                                                       dashboard :8080 (AR/EN)
+USB camera ─► picture ─► AI (YoloX Nano) ─► "person, seat 3B" ─┐
+                                                               ├─► fixed rules ─► answer ─► screen, log
+4 sensors ─► STM32 chip ─► "still, light is fine, 27 °C" ──────┘                   │
+                 ▲                                                                 ▼
+                 └── raises FAULT by itself if Linux goes silent ◄── lights, buzzer, vibration
 ```
 
-Full detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · safety rules: [docs/SAFETY_CASE.md](docs/SAFETY_CASE.md).
+The UNO Q has two computers on one board. The Linux one sees and decides. The small STM32 chip reads the
+sensors, runs the alarm and watches the big one.
 
-## Repository map
+- **It says "not sure".** A dark, covered or frozen camera can never lead to "looks empty".
+- **No faces.** The screen shows outlines only. No picture is saved or sent.
+- **A log you can trust.** Each entry is chained to the one before it, so an edited log is detected.
+- **The AI does not decide.** It only reports what it sees. The rules are in one short file, `python/cabinguard/policy.py`.
 
-| Path | What it is |
+## What is in the repo
+
+| Folder | In plain words |
 |---|---|
-| `python/main.py` | App Lab entry point (board) |
-| `python/cabinguard/` | Engine: contracts, policy, scanner, state machine, storage, service, web, adapters |
-| `sketch/` | STM32 sketch: sensors, alarm patterns, heartbeat watchdog |
-| `assets/` | Dashboard (HTML/CSS/JS, no external libraries, works offline) |
-| `config/` | `policy.json` (every threshold) and `zones.json` (seat map) |
-| `sim/`, `tools/` | Laptop simulator and mock Skooly server |
-| `tests/` | pytest suite and `traces/` replayed in CI |
-| `scripts/` | Benchmark, trace recorder, trials export, results card, log-chain verifier, repo hygiene |
-| `security/` | Web probe, board audit, no-frames-on-disk proof |
-| `blender/`, `media/` | Digital-twin renders |
-| `docs/` | Architecture, safety case, validation, results, security, business model, model and data cards, demo and slides |
+| `python/` | The brain on the Linux side. `main.py` starts it |
+| `sketch/` | The Arduino code for the small chip: sensors, lights, sound |
+| `parts-test/` | A small first app that only checks the plug-in parts |
+| `assets/` | The driver screen and the setup page |
+| `config/` | All the numbers you can tune, and the seat map |
+| `rehearsal/` | The same demo on a laptop, with a webcam |
+| `sim/` | The same demo with a pretend camera |
+| `tests/` | Automatic checks, run on every change |
+| `models/` | A place for your own Edge Impulse model |
+| `blender/`, `media/` | The 3D bus and its pictures |
+| `docs/` | Setup, safety, tests, results, demo script |
+| `scripts/`, `security/`, `tools/` | Small helpers: packing, trials, log check, security check, pretend Skooly server |
 
 ## Honest limits
 
-One camera and one short-range distance sensor cannot see every part of a real bus. Temperature is context, not a diagnosis.
-Simulator numbers prove the logic, not detection accuracy. Measured board results live in [docs/RESULTS.md](docs/RESULTS.md),
-with what was and was not tested. This is a prototype, not a certified safety device.
+- One camera cannot see every corner of a real bus. That is why a person always confirms.
+- Results from the laptop and the simulator say nothing about speed or accuracy on the Arduino. Board results go in
+  [docs/RESULTS.md](docs/RESULTS.md).
+- This is a prototype, not a certified safety device. The PIN in `config/policy.json` is a demo PIN. Change it.
 
-## Team
-
-Built for the KAUST Edge AI for Smart Cities Hackathon 2027 by the Skooly team. License: [MIT](LICENSE.txt).
+License: [MIT](LICENSE.txt). AI model for the laptop: YoloX Nano by Megvii, Apache-2.0, downloaded on first use.
