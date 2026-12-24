@@ -11,8 +11,8 @@ At the last stop the driver presses one button. A camera and an AI model on an A
 seat, and the lights, a buzzer and a screen give one of four answers. It works without internet, and a trip
 never closes until a person has walked the bus.
 
-![The CabinGuard idea: a parked school bus with one passenger left in seat 3B](media/renders/hero.png)
-<sub>Blender picture made by `blender/build_bus.py`. It shows the idea. It is not a photo or a test result.</sub>
+![The CabinGuard idea: one passenger left in seat 3B](media/renders/cabin_person_3B.png)
+<sub>Blender picture made by `blender/build_cabin.py`. It shows the idea. It is not a photo or a test result.</sub>
 
 | Answer | When | What happens |
 |---|---|---|

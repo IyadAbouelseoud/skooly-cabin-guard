@@ -19,7 +19,7 @@ Film the real prototype sideways, in one take per line. The event asks for a vid
 
 | Time | Picture | Voice |
 |---|---|---|
-| 0:00-0:12 | Blender film: the parked bus, the seat turns red | "A school bus is parked. The driver has gone. One child is still asleep inside." |
+| 0:00-0:12 | A parked bus (own footage, or a Blender film if we make one) | "A school bus is parked. The driver has gone. One child is still asleep inside." |
 | 0:12-0:22 | Team member with a Skooly watch | "Skooly already knows who got on the bus. CabinGuard checks that nobody is left on it." |
 | 0:22-0:50 | Real table: End trip, empty, then doll in 3B | "One button. A camera and an AI model run on the Arduino itself, with no internet." |
 | 0:50-1:05 | Backpack on 2A | "It notices a forgotten bag too, because a bag can hide a child." |
