@@ -18,7 +18,7 @@ from datetime import date
 import _common  # noqa: F401
 from _common import ROOT
 from cabinguard.board import make_detector
-from cabinguard.config import load_policy
+from cabinguard.config import load_policy, policy_for_model
 from cabinguard.hardware.bridge import FLAG_BITS, BridgeHardware
 
 
@@ -43,7 +43,7 @@ def main() -> int:
     if not args.name.replace("_", "").isalnum():
         raise SystemExit("--name: letters, digits and _ only")
 
-    policy = load_policy()
+    policy = policy_for_model(load_policy(), ROOT / "app.yaml")
     det, hw = make_detector(policy), BridgeHardware()
     det.start()
     t0 = time.monotonic()

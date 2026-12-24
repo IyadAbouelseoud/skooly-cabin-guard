@@ -50,6 +50,7 @@ config/policy.json zones.json  Thresholds and seat map (PROVISIONAL until calibr
 sim/run_sim.py                 Laptop simulator server
 tools/mock_skooly.py           Mock Skooly backend for the sync demo
 tests/                         pytest; tests/traces/*.json are replayed in CI
+training/                      Builds the pictures, trains in Edge Impulse, compares both AIs
 rehearsal/                     Webcam + real AI + pretend sensors on a laptop
 parts-test/                    Small first app: Modulinos only (same sketch, a test checks this)
 scripts/                       make_app_zips, record_trace, sim_trials, export_events, make_results_card,
