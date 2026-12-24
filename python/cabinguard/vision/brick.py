@@ -6,7 +6,7 @@ With the image brick we send each frame and always get an answer back, even "not
 
 The model is the one App Lab ships (YoloX Nano, 80 everyday objects including person and
 backpack). To use your own Edge Impulse model, choose it for this brick in App Lab. This file
-does not change.
+does not change; main.py picks the score limits that belong to it.
 """
 from __future__ import annotations
 

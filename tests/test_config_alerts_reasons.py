@@ -40,3 +40,35 @@ def test_alert_patterns():
     assert pattern_for(State.HUMAN_CONFIRMED) == PATTERN_CONFIRMED
     for s in State:
         assert isinstance(pattern_for(s), int)
+
+
+READY = "name: CabinGuard\nbricks:\n  - arduino:object_detection\n"
+OURS = "name: CabinGuard\nbricks:\n  - arduino:object_detection: {\n      model: ei-model-1200227-1\n    }\n"
+
+
+def test_our_own_ai_brings_its_own_score_limits(tmp_path):
+    from cabinguard.config import load_policy, policy_for_model
+    policy = load_policy()
+    (tmp_path / "app.yaml").write_text(OURS, encoding="utf-8")
+    mine = policy_for_model(policy, tmp_path / "app.yaml")
+    assert mine["person_score_uncertain"] == policy["own_ai"]["person_score_uncertain"] != policy["person_score_uncertain"]
+    assert mine["item_score_min"] == policy["own_ai"]["item_score_min"]
+    assert mine["person_score_high"] == policy["person_score_high"]
+
+
+def test_the_ready_ai_keeps_the_normal_score_limits(tmp_path):
+    from cabinguard.config import load_policy, policy_for_model
+    policy = load_policy()
+    (tmp_path / "app.yaml").write_text(READY, encoding="utf-8")
+    assert policy_for_model(policy, tmp_path / "app.yaml") == policy
+    assert policy_for_model(policy, tmp_path / "missing.yaml") == policy
+
+
+def test_own_ai_may_only_change_score_limits():
+    from cabinguard.config import load_policy
+    assert set(load_policy()["own_ai"]) <= {"person_score_uncertain", "person_score_high", "item_score_min"}
+
+
+def test_a_bag_from_our_own_ai_counts_as_a_forgotten_thing():
+    from cabinguard.config import load_policy
+    assert "bag" in load_policy()["item_labels"]

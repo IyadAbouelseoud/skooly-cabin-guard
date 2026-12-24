@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -101,6 +102,18 @@ def load_policy(config_dir: Path | None = None) -> dict[str, Any]:
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
     return {k: v for k, v in data.items() if not k.startswith("_")}
+
+
+def policy_for_model(policy: dict[str, Any], app_yaml: Path) -> dict[str, Any]:
+    """Our own AI is sure in a different way than the ready one, so it has its own score limits.
+
+    App Lab writes the chosen model into app.yaml. Models from Edge Impulse are called ei-model-...
+    """
+    try:
+        ours = re.search(r"model:\s*[\"']?ei-model-", app_yaml.read_text(encoding="utf-8"))
+    except OSError:
+        ours = None
+    return {**policy, **policy["own_ai"]} if ours else policy
 
 
 def load_zones(config_dir: Path | None = None) -> ZoneMap:

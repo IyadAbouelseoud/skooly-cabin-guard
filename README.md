@@ -71,7 +71,8 @@ sensors, runs the alarm and watches the big one.
 | `rehearsal/` | The same demo on a laptop, with a webcam |
 | `sim/` | The same demo with a pretend camera |
 | `tests/` | Automatic checks, run on every change |
-| `models/` | A place for your own Edge Impulse model |
+| `training/` | How we train our own AI in Edge Impulse, and the exam it must pass |
+| `models/` | Our own AI, ready for the board |
 | `blender/`, `media/` | The 3D bus and its pictures |
 | `docs/` | Setup, safety, tests, results, demo script |
 | `scripts/`, `security/`, `tools/` | Small helpers: packing, trials, log check, security check, pretend Skooly server |
