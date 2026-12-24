@@ -7,6 +7,7 @@ from typing import Optional
 from ..clock import Clock
 from ..config import ZoneMap
 from ..contracts import Detection, DetectionFrame, SensorReading, SensorSnapshot
+from ..hardware.base import PARTS
 from .scenarios import Scenario, get
 
 
@@ -91,6 +92,7 @@ class MockHardware:
         self.alert_pattern = 0
         self.alert_history: list[int] = []
         self.heartbeats = 0
+        self.output_tests = 0
         self._t0 = clock.now_ms()
 
     def read_snapshot(self) -> SensorSnapshot:
@@ -121,6 +123,18 @@ class MockHardware:
             return False
         self.alert_pattern = pattern
         self.alert_history.append(pattern)
+        return True
+
+    def parts(self) -> dict[str, Optional[bool]]:
+        s = self.holder.scenario
+        if s.bridge_lost:
+            return dict.fromkeys(PARTS)
+        return {p: p not in s.missing_sensors for p in PARTS}
+
+    def test_outputs(self) -> bool:
+        if self.holder.scenario.bridge_lost:
+            return False
+        self.output_tests += 1
         return True
 
     def heartbeat(self, counter: int) -> bool:

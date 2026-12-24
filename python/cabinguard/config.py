@@ -6,6 +6,7 @@ a safety threshold.
 from __future__ import annotations
 
 import json
+import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -64,6 +65,25 @@ class ZoneMap:
         )
         return ZoneMap(self.frame_width, self.frame_height, zones, self.camera)
 
+    def with_rects(self, rects: Any) -> "ZoneMap":
+        """New seat boxes from the setup page. Raises ValueError on anything that is not a box in the picture."""
+        if not isinstance(rects, dict):
+            raise ValueError("expected {seat: [x, y, w, h]}")
+        unknown = set(rects) - {z.id for z in self.zones}
+        if unknown:
+            raise ValueError(f"unknown seat {sorted(unknown)[0]}")
+        clean = {}
+        for zid, r in rects.items():
+            if not isinstance(r, list) or len(r) != 4 or not all(
+                    isinstance(v, (int, float)) and math.isfinite(v) for v in r):
+                raise ValueError(f"{zid}: need four numbers")
+            x, y, w, h = (float(v) for v in r)
+            if x < 0 or y < 0 or w < 10 or h < 10 or x + w > self.frame_width or y + h > self.frame_height:
+                raise ValueError(f"{zid}: the box must be inside the picture")
+            clean[zid] = (x, y, w, h)
+        zones = tuple(Zone(z.id, z.row, z.side, clean.get(z.id, z.rect), z.visible) for z in self.zones)
+        return ZoneMap(self.frame_width, self.frame_height, zones, self.camera)
+
     def as_dict(self) -> dict:
         return {
             "frame_width": self.frame_width,
@@ -84,10 +104,12 @@ def load_policy(config_dir: Path | None = None) -> dict[str, Any]:
 
 
 def load_zones(config_dir: Path | None = None) -> ZoneMap:
-    path = (config_dir or _default_config_dir()) / "zones.json"
+    return load_zones_file((config_dir or _default_config_dir()) / "zones.json")
+
+
+def load_zones_file(path: Path) -> ZoneMap:
     with open(path, encoding="utf-8") as fh:
-        data = json.load(fh)
-    return zones_from_dict(data)
+        return zones_from_dict(json.load(fh))
 
 
 def zones_from_dict(data: dict) -> ZoneMap:

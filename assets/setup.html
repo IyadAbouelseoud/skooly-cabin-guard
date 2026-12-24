@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Setup: Skooly CabinGuard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="setup">
+  <header class="top">
+    <div class="brand"><div><h1>Setup</h1><p>Every part should say OK. Then put one box on each seat.</p></div></div>
+    <a class="button ghost" href="index.html">Go to the driver screen</a>
+  </header>
+  <main>
+    <div class="columns">
+      <section class="card">
+        <h2>1. Are all parts working?</h2>
+        <ul class="parts" id="parts"></ul>
+        <p class="hint" id="detail"></p>
+        <button class="primary" id="testBtn" type="button">Test lights, sound and vibration</button>
+        <p class="hint">You should see red, green and blue, hear beeps and feel a buzz for three seconds.</p>
+        <p class="msg" id="testMsg" role="status"></p>
+      </section>
+      <section class="card">
+        <h2>2. Put the boxes on the seats</h2>
+        <div class="view"><img id="view" alt="Outline view from the camera"><svg id="seats" viewBox="0 0 640 480"></svg></div>
+        <p class="hint">Drag a box to move it. Drag the round corner to resize it. Row 1 is nearest the camera.</p>
+        <div class="save">
+          <label class="pin"><span>Driver PIN</span><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></label>
+          <button class="primary" id="saveBtn" type="button">Save the seats</button>
+        </div>
+        <p class="msg" id="saveMsg" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <script src="setup.js"></script>
+</body>
+</html>

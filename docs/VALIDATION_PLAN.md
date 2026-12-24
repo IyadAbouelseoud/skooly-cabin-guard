@@ -30,9 +30,9 @@ Goal: measured, honest numbers from the real board in about 90 minutes, recorded
 
 ## Performance (record with every model you consider)
 
-- `scripts/benchmark.py`: inference p50/p95, FPS, memory, SoC temperature before/after, model size and hash.
+- AI time per picture (typical and slow): "Numbers and proof" on the driver screen, also saved with every check in the log.
 - From the trials CSV: end-trip-to-alert p50/p95 and detection-to-alert.
-- Compare at least two models (for example int8 vs float32 `.eim`, or brick vs `.eim`). That table is the quantization story for the Qualcomm and Arduino judges.
+- Compare at least two models (for example the built-in model and your own, or int8 and float32 builds of your own). That table is the quantization story for the Qualcomm and Arduino judges.
 
 ## Regression traces
 

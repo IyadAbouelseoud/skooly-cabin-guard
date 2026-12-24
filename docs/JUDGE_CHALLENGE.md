@@ -7,6 +7,7 @@ A one-page card for the judging table. Each challenge takes under a minute on th
 | 1 | Cover the camera with your hand, press **End trip** | RECHECK: "Camera view too dark or covered" | A blocked camera can never say "clear" |
 | 2 | Switch off the lamp | RECHECK: low light | Darkness is not emptiness |
 | 3 | Sit in any seat | URGENT, the seat turns red, buzzer and vibration | The core job |
+| 3b | Leave a backpack on a seat | RECHECK: "backpack" on that seat | A bag can hide a child |
 | 4 | Push the table during the scan | RECHECK: movement during scan | A moving bus is not checked |
 | 5 | Unplug the Light or Thermo Modulino | RECHECK: sensor missing | Missing data is never read as zero |
 | 6 | Unplug the camera | FAULT, trip stays locked | No eyes, no answer |

@@ -1,27 +1,33 @@
-# Demo script (video 1:45, live pitch 3 min)
+# Demo script
 
-## Video, 1 min 45 s
+## Live demo, 90 seconds
 
-| Time | Picture | Voice-over (EN; Arabic subtitles) |
+| Say | Do | They see |
 |---|---|---|
-| 0:00-0:10 | Empty bus at dusk, then the Blender twin turntable | "Every year children are forgotten in vehicles. The last check is one tired person walking the aisle." |
-| 0:10-0:20 | Skooly app: student boarded / alighted | "Skooly already knows who boarded. CabinGuard checks who is still on board." |
-| 0:20-0:45 | Real mock cabin: driver taps End trip; blue sweep on Pixels; person in seat 3B → red, buzzer | "On-device AI on the Arduino UNO Q. No internet. In about two seconds: someone is in seat 3B." |
-| 0:45-1:05 | Cover the lens → amber RECHECK with reason in Arabic and English | "If it cannot see, it says so. It never fakes a green light." |
-| 1:05-1:20 | Stop the app → MCU turns magenta on its own | "If the Linux side crashes, the microcontroller raises a fault by itself." |
-| 1:20-1:35 | PIN confirm, trip closes; log chain "intact"; mock Skooly receives the event when Wi-Fi returns | "A human always confirms. Every result is in a tamper-evident log, synced to Skooly when online." |
-| 1:35-1:45 | Results card + logo | "Skooly CabinGuard. Nobody left behind." |
+| "The trip is over. The driver presses one button." | Press End trip, seats empty | Blue lights, then LOOKS EMPTY |
+| "It still asks a person to walk the bus." | Point at the PIN box | The trip cannot close by itself |
+| "Now one child is asleep in the back." | A teammate sits in seat 3B, press again | Red lights, beeps, 3B turns red |
+| "Even a forgotten bag matters. A bag can hide a child." | Backpack on 2A, press again | Amber, "backpack" on 2A |
+| "Now try to fool it." | Hand over the challenge card, the judge covers the camera | NOT SURE, with the reason |
+| "And if the computer crashes?" | Press Stop in App Lab | Purple lights by themselves |
 
-## Live pitch, 3 minutes
+Point at "What the AI sees": outlines only, so no child's face is ever shown or saved.
 
-1. **Hook (20 s):** the forgotten-child problem, one sentence, one number with its source.
-2. **Demo (90 s):** judge sits in a seat → URGENT. Judge covers the lens → RECHECK. Hand them the Judge Challenge card.
-3. **How (40 s):** two-brain architecture slide; model benchmark table (int8 vs float32 on the board).
-4. **Proof (20 s):** results card: person trials, zero missed, latency p50/p95. Security probe 22/22.
-5. **Business (10 s):** Skooly add-on per bus; pilot plan.
+## Video, about 1 min 40 s
 
-## Backup plan
+Film the real prototype sideways, in one take per line. The event asks for a video of the prototype working in real time.
 
-- Board fails: run `python3 sim/run_sim.py --lan` on the laptop and show it on the phone (clearly say "simulator").
-- Venue Wi-Fi fails: phone on the laptop's hotspot, or USB networking.
-- Pre-recorded video on the laptop and a USB stick.
+| Time | Picture | Voice |
+|---|---|---|
+| 0:00-0:12 | A parked bus (own footage, or a Blender film if we make one) | "A school bus is parked. The driver has gone. One child is still asleep inside." |
+| 0:12-0:22 | Team member with a Skooly watch | "Skooly already knows who got on the bus. CabinGuard checks that nobody is left on it." |
+| 0:22-0:50 | Real table: End trip, empty, then a teammate in 3B | "One button. A camera and an AI model run on the Arduino itself, with no internet." |
+| 0:50-1:05 | Backpack on 2A | "It notices a forgotten bag too, because a bag can hide a child." |
+| 1:05-1:20 | Hand over the lens, then Stop in App Lab | "If it cannot see, it says so. If it crashes, the second chip raises the alarm." |
+| 1:20-1:30 | PIN, trip closes | "A person always has the last word." |
+| 1:30-1:40 | Measured numbers from our own checks, logo | "Skooly CabinGuard. Nobody left behind." |
+
+## If something fails
+
+- Board or Wi-Fi: run the rehearsal on the laptop (`rehearsal/run.py`) and say clearly that it is the laptop version.
+- Everything: play the video.

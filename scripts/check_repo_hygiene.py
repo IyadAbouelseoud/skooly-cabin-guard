@@ -1,4 +1,4 @@
-"""CI gate: keep the PUBLIC repo free of private files, secrets, personal data and model binaries.
+"""CI gate: keep the PUBLIC repo free of private files, secrets and personal data.
 
     python scripts/check_repo_hygiene.py          # checks files tracked by git (or all files if no git)
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FORBIDDEN_DIRS = ("references/", "data/", "datasets/raw/")
-FORBIDDEN_SUFFIXES = {".pdf", ".eim", ".db", ".sqlite", ".env", ".pem", ".key", ".mp4", ".mov", ".avi", ".zip"}
+FORBIDDEN_SUFFIXES = {".pdf", ".db", ".sqlite", ".env", ".pem", ".key", ".mp4", ".mov", ".avi", ".zip"}
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"}
 IMAGE_ALLOWED_UNDER = ("media/", "assets/", "docs/")
 SECRET_PATTERNS = {
@@ -44,6 +44,8 @@ def main() -> int:
             problems.append(f"{rel}: private/runtime folder must not be committed")
         if suffix in FORBIDDEN_SUFFIXES:
             problems.append(f"{rel}: {suffix} files must not be committed (private docs, models, logs or media)")
+        if suffix == ".eim" and not rel.startswith("models/"):
+            problems.append(f"{rel}: model files go in models/, next to a note on their licence")
         if suffix in IMAGE_SUFFIXES and not rel.startswith(IMAGE_ALLOWED_UNDER):
             problems.append(f"{rel}: images only under media/, assets/ or docs/ (and never of real children)")
         if rel in SKIP_CONTENT or suffix in IMAGE_SUFFIXES or not p.is_file() or p.stat().st_size > 2_000_000:
@@ -60,7 +62,7 @@ def main() -> int:
         print("Repo hygiene FAILED:")
         print("\n".join(f"  - {x}" for x in problems))
         return 1
-    print("Repo hygiene passed: no private files, secrets, personal contacts or model binaries.")
+    print("Repo hygiene passed: no private files, secrets, personal contacts or stray model files.")
     return 0
 
 

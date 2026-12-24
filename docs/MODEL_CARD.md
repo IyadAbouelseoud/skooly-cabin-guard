@@ -6,7 +6,7 @@ Fill one column per model you benchmark. The policy does not change when the mod
 |---|---|---|
 | Name / source | App Lab object-detection brick, YoloX Nano (default) | Edge Impulse project `________` |
 | Task | Person detection (bounding boxes) | Person detection |
-| Classes used | `person` only (others ignored) | `person` |
+| Classes used | `person`, plus `backpack`, `handbag`, `suitcase`, `teddy bear` for things left behind | `person` |
 | Input size | | |
 | Precision | | int8 / float32 |
 | File / SHA-256 | | |
@@ -18,11 +18,11 @@ Fill one column per model you benchmark. The policy does not change when the mod
 
 ## How a custom model gets onto the board
 
-App Lab 0.5.0+: Video Object Detection brick → **AI models** → **Train New AI model** (opens Edge Impulse
-Studio) → label `person` → Image + Object Detection (FOMO is fastest) → **Deployment**, target Arduino UNO Q →
-**Build** → **Go to Arduino** → back in App Lab **Download** → **Brick Configuration** → select → **Save**
+In App Lab: Object Detection brick → **AI models** → **Train New AI model** (opens Edge Impulse Studio) →
+upload and label photos → Image + Object Detection → **Deployment**, target Arduino UNO Q → **Build** →
+**Go to Arduino** → **Download** → **Brick Configuration** → choose it → **Save**
 ([Edge Impulse guide](https://docs.edgeimpulse.com/hardware/deployments/run-arduino-app-lab)).
-Backup if App Lab ignores it (OPEN_QUESTIONS Q13): export the `.eim`, copy to `models/`, `"detector": "eim"`.
+The label for people must be `person`. Our code does not change.
 
 ## Intended use
 

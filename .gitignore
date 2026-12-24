@@ -17,6 +17,8 @@
 
 # Runtime state
 /data/*.db
+/data/*.onnx
+/data/*zones.json
 /data/*.db-*
 /data/*.jsonl
 /results/*.csv
@@ -29,8 +31,9 @@ __pycache__/
 .ruff_cache/
 *.py[cod]
 
-# Edge Impulse model binaries (download per board; licence-check before committing)
+# Model files belong in models/ (the hackathon asks for them in the repo; check the licence first)
 *.eim
+!/models/*.eim
 
 # OS/editor
 .DS_Store
@@ -46,3 +49,6 @@ Thumbs.db
 
 # Training photos for Edge Impulse (consented, never committed)
 /datasets/
+
+# Packed apps
+/dist/

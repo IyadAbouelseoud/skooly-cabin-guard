@@ -34,7 +34,7 @@ SCENARIOS: dict[str, Scenario] = {
     s.name: s
     for s in [
         Scenario("empty", "Empty cabin, good light", "CLEAR_CANDIDATE"),
-        Scenario("empty_with_bag", "Empty seats, bag and jacket on 2A", "CLEAR_CANDIDATE", objects=("backpack", "handbag")),
+        Scenario("bag_left", "Forgotten backpack on seat 2A", "RECHECK", objects=("backpack",)),
         Scenario("person_3B", "Passenger left in seat 3B", "URGENT", people={"3B": 0.82}),
         Scenario("person_aisle", "Passenger on the aisle floor", "URGENT", people={"AISLE": 0.71}),
         Scenario("person_heat", "Passenger in 2A, cabin heating up", "URGENT", people={"2A": 0.77}, temp_c=36.5, temp_rise_c_per_min=1.2),

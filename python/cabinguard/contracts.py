@@ -48,6 +48,7 @@ class Reason(str, Enum):
     SENSOR_MISSING = "SENSOR_MISSING"
     SENSOR_STALE = "SENSOR_STALE"
     DISTANCE_NEAR_OBJECT = "DISTANCE_NEAR_OBJECT"
+    ITEM_LEFT = "ITEM_LEFT"
     BRIDGE_LOST = "BRIDGE_LOST"
     INSUFFICIENT_FRAMES = "INSUFFICIENT_FRAMES"
     STORAGE_FAULT = "STORAGE_FAULT"
@@ -125,6 +126,7 @@ class ScanEvidence:
     frames_stale: int = 0
     person_hits: dict[str, int] = field(default_factory=dict)  # zone id -> high-score hits
     uncertain_hits: dict[str, int] = field(default_factory=dict)
+    item_hits: dict[tuple[str, str], int] = field(default_factory=dict)  # (zone id, label) -> hits
     max_person_score: float = 0.0
     motion_detected: bool = False
     light_min: Optional[float] = None
@@ -148,3 +150,4 @@ class Decision:
     reasons: tuple[Reason, ...]
     zones: dict[str, ZoneStatus]
     heat_escalation: bool = False
+    items: tuple[tuple[str, str], ...] = ()  # (zone id, label) of things left behind

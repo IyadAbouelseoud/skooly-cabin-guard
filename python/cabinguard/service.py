@@ -6,9 +6,11 @@ The same service runs in the laptop simulator (mock adapters) and on the UNO Q
 from __future__ import annotations
 
 import hmac
+import json
 import statistics
 import threading
 from collections import deque
+from pathlib import Path
 from typing import Any, Callable, Optional
 
 from . import __version__
@@ -46,12 +48,14 @@ class CabinGuardService:
                  simulated: bool = False,
                  zone_visibility: Optional[Callable[[], dict[str, bool]]] = None,
                  on_scan_start: Optional[Callable[[int], None]] = None,
-                 on_scan_end: Optional[Callable[[], None]] = None) -> None:
+                 on_scan_end: Optional[Callable[[], None]] = None,
+                 zones_file: Optional[Path] = None) -> None:
         self.detector, self.hw, self.zones, self.policy = detector, hw, zones, policy
         self.store, self.clock, self.outbox = store, clock or Clock(), outbox
         self.simulated = simulated
         self.zone_visibility = zone_visibility or (lambda: {})
         self.on_scan_start, self.on_scan_end = on_scan_start, on_scan_end
+        self.zones_file = zones_file  # where the setup page saves the seat boxes
         self.sm = TripStateMachine()
         self._lock = threading.RLock()
         self._busy = False
@@ -196,6 +200,7 @@ class CabinGuardService:
             "temp_rise_c_per_min": temperature_rise_c_per_min(ev.temps),
             "model_id": self.detector.health().get("model_id", "unknown"),
             "heat_escalation": decision.heat_escalation,
+            "items": [f"{label} at {zone}" for zone, label in decision.items],
         }
         with self._lock:
             alert_ms = self.clock.now_ms()
@@ -225,21 +230,24 @@ class CabinGuardService:
             self._set_alert()
             self._log("ALERT_ACKNOWLEDGED", [], {})
 
+    def _check_pin(self, pin: str) -> None:
+        now = self.clock.now_ms()
+        if now < self._pin_locked_until_ms:
+            wait_s = (self._pin_locked_until_ms - now + 999) // 1000
+            raise ServiceError("PIN_LOCKED", f"Too many wrong PINs. Try again in {wait_s} s")
+        if not hmac.compare_digest(str(pin), str(self.policy["confirm_pin"])):
+            self._pin_failures += 1
+            locked = self._pin_failures >= int(self.policy.get("pin_max_attempts", 5))
+            if locked:
+                self._pin_failures = 0
+                self._pin_locked_until_ms = now + int(float(self.policy.get("pin_lockout_s", 60)) * 1000)
+            self._log("CONFIRM_REJECTED", [], {"why": "wrong PIN", "locked_out": locked}, sync=locked)
+            raise ServiceError("BAD_PIN", "Wrong PIN")
+        self._pin_failures = 0
+
     def confirm(self, pin: str, hazard_resolved: bool = False) -> None:
         with self._lock:
-            now = self.clock.now_ms()
-            if now < self._pin_locked_until_ms:
-                wait_s = (self._pin_locked_until_ms - now + 999) // 1000
-                raise ServiceError("PIN_LOCKED", f"Too many wrong PINs. Try again in {wait_s} s")
-            if not hmac.compare_digest(str(pin), str(self.policy["confirm_pin"])):
-                self._pin_failures += 1
-                locked = self._pin_failures >= int(self.policy.get("pin_max_attempts", 5))
-                if locked:
-                    self._pin_failures = 0
-                    self._pin_locked_until_ms = now + int(float(self.policy.get("pin_lockout_s", 60)) * 1000)
-                self._log("CONFIRM_REJECTED", [], {"why": "wrong PIN", "locked_out": locked}, sync=locked)
-                raise ServiceError("BAD_PIN", "Wrong PIN")
-            self._pin_failures = 0
+            self._check_pin(pin)
             if self.sm.state == State.FAULT:
                 raise ServiceError("BAD_STATE", "Fix the fault and run a recheck before confirming")
             if self.sm.state == State.URGENT and not hazard_resolved:
@@ -260,6 +268,42 @@ class CabinGuardService:
             self._log("TRIP_CLOSED", [], {})
             self.sm.go(State.IDLE)
         self.new_trip()
+
+    # Setup page ------------------------------------------------------------------
+    def setup_info(self) -> dict[str, Any]:
+        """One tick or cross per part, so a loose cable is found in seconds. None means unknown."""
+        health = self.detector.health()
+        return {"parts": {**self.hw.parts(), "camera": bool(health.get("camera_ok")),
+                          "ai_model": bool(health.get("model_ok"))},
+                "detail": {"camera_ai": health.get("detail", ""), "board": self.hw.health().get("detail", "")},
+                "zone_map": self.zones.as_dict()}
+
+    def test_outputs(self) -> None:
+        """Lights, beep and vibration for three seconds."""
+        with self._lock:
+            if self._busy or self.sm.state != State.TRIP_ACTIVE:
+                raise ServiceError("BAD_STATE", "Close the current check first")
+        if not self.hw.test_outputs():
+            raise ServiceError("BRIDGE", "The Arduino side did not answer")
+
+    def save_zones(self, pin: str, rects: Any) -> None:
+        with self._lock:
+            if self._busy:
+                raise ServiceError("BUSY", "A check is running")
+            self._check_pin(pin)
+            try:
+                zones = self.zones.with_rects(rects)
+            except ValueError as exc:
+                raise ServiceError("BAD_ZONES", str(exc)) from exc
+            if self.zones_file:
+                self.zones_file.parent.mkdir(parents=True, exist_ok=True)
+                self.zones_file.write_text(json.dumps(zones.as_dict(), indent=2), encoding="utf-8")
+            self.zones = zones
+            self._log("SEAT_MAP_CHANGED", [], {"zones": sorted(rects)})
+
+    def view_jpeg(self) -> Optional[bytes]:
+        make = getattr(self.detector, "view_jpeg", None)
+        return make() if make else None
 
     # Periodic work ---------------------------------------------------------------
     def tick(self) -> None:
@@ -302,6 +346,7 @@ class CabinGuardService:
                 "busy": self._busy,
                 "reasons": [r.value for r in d.reasons] if d else [],
                 "reason_text": [REASON_TEXT[r][lang] for r in d.reasons] if d else [],
+                "items": [{"zone": z, "label": label} for z, label in d.items] if d else [],
                 "heat_escalation": bool(d and d.heat_escalation),
                 "escalated": self.escalated,
                 "acknowledged": self.acknowledged,

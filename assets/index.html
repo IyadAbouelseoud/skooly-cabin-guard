@@ -3,88 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Skooly Smart AI - CabinGuard</title>
+  <title>Skooly CabinGuard</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
     <div class="brand">
-      <span class="logo" aria-hidden="true">S</span>
-      <div>
-        <h1>Skooly Smart AI <span class="dash">&middot;</span> CabinGuard</h1>
-        <p class="sub" data-i18n="tagline">Skooly records who boarded. CabinGuard checks the cabin is clear.</p>
-      </div>
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l17 6v13c0 11-7 19-17 23C14 41 7 33 7 22V9z"/><path class="tick" d="M15 24l6.5 6.5L34 18"/></svg>
+      <div><h1>Skooly CabinGuard</h1><p data-i18n="tagline"></p></div>
     </div>
     <div class="badges">
-      <span class="badge local" data-i18n="local">LOCAL MODE: no internet needed</span>
-      <span class="badge sim" id="simBadge" hidden data-i18n="simulated">SIMULATED DATA</span>
-      <span class="badge" id="tripBadge">Trip</span>
-      <button class="ghost" id="langBtn" type="button">العربية</button>
+      <span class="badge sim" id="simBadge" hidden data-i18n="simulated"></span>
+      <span class="badge" id="tripBadge"></span>
+      <span class="badge local" data-i18n="local"></span>
+      <a class="button ghost" href="setup.html" data-i18n="setup"></a>
+      <button class="ghost" id="langBtn" type="button"></button>
     </div>
   </header>
 
-  <main class="grid">
-    <section class="card status-card" aria-live="polite">
-      <div class="status" id="status" data-state="IDLE">
-        <div class="status-label" id="stateText">Connecting…</div>
-        <div class="status-sub" id="stateSub"></div>
+  <main>
+    <section class="hero" id="status" data-state="IDLE" aria-live="polite">
+      <div class="hero-text">
+        <p class="hero-state" id="stateText"></p>
+        <ul class="reasons" id="reasons"></ul>
+        <p class="hero-sub" id="stateSub"></p>
       </div>
-      <h2 data-i18n="why">Why this result</h2>
-      <ul class="reasons" id="reasons"></ul>
-
       <div class="actions">
-        <label class="truth"><span data-i18n="trial">Test trial label</span>
-          <select id="truth">
-            <option value="" data-i18n="notTrial">Not a test trial</option>
-            <option value="person" data-i18n="truthPerson">Person really present</option>
-            <option value="empty" data-i18n="truthEmpty">Cabin really empty</option>
-          </select>
-        </label>
-        <button class="primary" id="endTrip" type="button" data-i18n="endTrip">End trip and check cabin</button>
-        <button id="ackBtn" type="button" hidden data-i18n="ack">Acknowledge alert</button>
+        <button class="primary" id="endTrip" type="button" data-i18n="endTrip"></button>
+        <button id="ackBtn" type="button" hidden data-i18n="ack"></button>
         <div class="confirm" id="confirmBox" hidden>
-          <label class="check" id="hazardRow" hidden><input type="checkbox" id="hazard"> <span data-i18n="hazard">The person has been helped off the bus</span></label>
-          <input id="pin" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" aria-label="PIN">
-          <button class="confirm-btn" id="confirmBtn" type="button" data-i18n="confirm">I physically checked the cabin</button>
+          <label class="check" id="hazardRow" hidden><input type="checkbox" id="hazard"> <span data-i18n="hazard"></span></label>
+          <label class="pin"><span data-i18n="pin"></span>
+            <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></label>
+          <button class="primary" id="confirmBtn" type="button" data-i18n="confirm"></button>
         </div>
-        <button id="closeBtn" type="button" hidden data-i18n="close">Close trip</button>
-        <p class="msg" id="msg" role="status"></p>
+        <button class="primary" id="closeBtn" type="button" hidden data-i18n="close"></button>
+        <p class="msg" id="msg" role="alert"></p>
       </div>
     </section>
 
-    <section class="card">
-      <h2 data-i18n="cabin">Cabin seat map</h2>
-      <p class="hint" data-i18n="cabinHint">Front of the bus (camera) at the bottom.</p>
-      <div class="cabin" id="cabin"></div>
-      <ul class="legend">
-        <li><i class="z-person"></i><span data-i18n="lPerson">Person</span></li>
-        <li><i class="z-uncertain"></i><span data-i18n="lUncertain">Uncertain</span></li>
-        <li><i class="z-clear"></i><span data-i18n="lClear">Seen empty</span></li>
-        <li><i class="z-not_visible"></i><span data-i18n="lHidden">Not visible</span></li>
-        <li><i class="z-unknown"></i><span data-i18n="lUnknown">Not checked</span></li>
-      </ul>
-      <div class="sim-panel" id="simPanel" hidden>
-        <h3 data-i18n="scenario">Simulator scenario</h3>
-        <select id="scenario"></select>
-        <p class="hint" id="scenarioExpected"></p>
+    <div class="columns">
+      <section class="card" id="viewCard" hidden>
+        <h2 data-i18n="view"></h2>
+        <div class="view"><img id="view" alt=""><svg id="viewSeats" viewBox="0 0 640 480" aria-hidden="true"></svg></div>
+        <p class="hint" data-i18n="viewHint"></p>
+      </section>
+      <section class="card">
+        <h2 data-i18n="cabin"></h2>
+        <div class="cabin" id="cabin"></div>
+        <ul class="legend">
+          <li><i class="z-person"></i><span data-i18n="lPerson"></span></li>
+          <li><i class="z-item"></i><span data-i18n="lItem"></span></li>
+          <li><i class="z-uncertain"></i><span data-i18n="lUncertain"></span></li>
+          <li><i class="z-clear"></i><span data-i18n="lClear"></span></li>
+          <li><i class="z-not_visible"></i><span data-i18n="lHidden"></span></li>
+        </ul>
+      </section>
+      <section class="card">
+        <div id="simPanel" hidden>
+          <h2 data-i18n="scenario"></h2>
+          <select id="scenario"></select>
+          <p class="hint" id="scenarioExpected"></p>
+        </div>
+        <h2 data-i18n="sensors"></h2>
+        <table class="kv" id="sensors"></table>
+      </section>
+    </div>
+
+    <details class="card" id="evidenceBox">
+      <summary data-i18n="judges"></summary>
+      <div class="columns">
+        <div><h2 data-i18n="metrics"></h2><table class="kv" id="metrics"></table>
+          <label class="truth"><span data-i18n="trial"></span>
+            <select id="truth">
+              <option value="" data-i18n="notTrial"></option>
+              <option value="person" data-i18n="truthPerson"></option>
+              <option value="empty" data-i18n="truthEmpty"></option>
+            </select></label></div>
+        <div><h2 data-i18n="evidence"></h2><table class="kv" id="evidence"></table></div>
+        <div><h2 data-i18n="timeline"></h2><ol class="timeline" id="timeline"></ol></div>
       </div>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="sensors">Sensors</h2>
-      <table class="kv" id="sensors"></table>
-      <h2 data-i18n="metrics">Measured on this run</h2>
-      <table class="kv" id="metrics"></table>
-      <h2 data-i18n="evidence">Evidence and sync</h2>
-      <table class="kv" id="evidence"></table>
-    </section>
-
-    <section class="card wide">
-      <h2 data-i18n="timeline">Event timeline (tamper-evident)</h2>
-      <ol class="timeline" id="timeline"></ol>
-    </section>
+    </details>
   </main>
-  <footer class="foot" data-i18n="privacy">No faces, no identities, no video stored or sent. A human always confirms the inspection.</footer>
+  <footer data-i18n="privacy"></footer>
   <script src="app.js"></script>
 </body>
 </html>

@@ -1,80 +1,49 @@
-"""Adapter for App Lab's Video Object Detection brick (built-in YoloX Nano).
+"""The board's eyes: App Lab's "Object Detection" brick plus our own USB camera loop.
 
-PROVISIONAL: method names come from public UNO Q examples
-(VideoObjectDetection(confidence, debounce_sec), on_detect_all(callback)).
-Confirm them with `arduino-app-cli brick details` and the installed
-"Detect Objects on Camera" example before the demo (docs/OPEN_QUESTIONS.md Q1, Q2).
+We use the image brick (arduino:object_detection), not the video brick. The video brick only
+calls back when it finds something, so an empty bus would look the same as a broken camera.
+With the image brick we send each frame and always get an answer back, even "nothing here".
 
-Known gap: if the brick only calls back when something is detected, an empty
-cabin produces no frames, and CabinGuard will (correctly) refuse to say clear.
-In that case switch policy "detector" to "eim" and use EimDetector, which owns
-the camera loop and reports every frame.
+The model is the one App Lab ships (YoloX Nano, 80 everyday objects including person and
+backpack). To use your own Edge Impulse model, choose it for this brick in App Lab. This file
+does not change.
 """
 from __future__ import annotations
 
-import threading
-import time
-from typing import Any, Optional
-
-from ..contracts import Detection, DetectionFrame
+from ..contracts import Detection
+from .camera_ai import FRAME_H, FRAME_W, CameraAIDetector
 
 
-def _boxes(items: Any) -> list[tuple[float, Optional[tuple[float, float, float, float]]]]:
-    """Accept the shapes seen in examples: a list of dicts with 'confidence' and maybe a box."""
-    out = []
-    for item in items if isinstance(items, list) else [items]:
-        if isinstance(item, dict):
-            score = float(item.get("confidence", item.get("score", 0.0)))
-            box = item.get("bounding_box") or item.get("bbox") or item.get("box")
-            if isinstance(box, dict):
-                box = (box.get("x", 0), box.get("y", 0), box.get("width", box.get("w", 0)), box.get("height", box.get("h", 0)))
-            out.append((score, tuple(float(v) for v in box) if box else None))
-        else:
-            out.append((float(item), None))
-    return out
+class BrickDetector(CameraAIDetector):
+    def __init__(self, min_score: float = 0.3, camera_index: int = 0) -> None:
+        super().__init__()
+        self.min_score, self.camera_index = min_score, camera_index
+        self.model_id = "App Lab object_detection brick"
+        self._brick = self._camera = None
 
+    def _open_model(self) -> None:
+        from arduino.app_bricks.object_detection import ObjectDetection  # type: ignore
+        self._brick = ObjectDetection(confidence=self.min_score)
 
-class BrickDetector:
-    def __init__(self, confidence: float = 0.3) -> None:
-        self.confidence = confidence
-        self._brick = None
-        self._lock = threading.Lock()
-        self._latest: Optional[DetectionFrame] = None
-        self._seq = 0
-        self._error = ""
-        self.model_id = "app-lab:video_object_detection (YoloX Nano, verify on board)"
+    def _open_camera(self) -> None:
+        from arduino.app_peripherals.camera import Camera  # type: ignore
+        self._camera = Camera(self.camera_index, resolution=(FRAME_W, FRAME_H), fps=10)
+        self._camera.start()
 
-    def start(self) -> None:
-        try:
-            from arduino.app_bricks.video_objectdetection import VideoObjectDetection  # type: ignore
-            self._brick = VideoObjectDetection(confidence=self.confidence, debounce_sec=0.0)
-            self._brick.on_detect_all(self._on_detect_all)
-        except Exception as exc:  # noqa: BLE001 - surfaced as a FAULT, never as clear
-            self._error = f"{type(exc).__name__}: {exc}"
-            self._brick = None
+    def _close_camera(self) -> None:
+        self._camera.stop()
 
-    def _on_detect_all(self, detections: dict) -> None:
-        now = int(time.monotonic() * 1000)
-        dets = []
-        for label, items in (detections or {}).items():
-            for score, box in _boxes(items):
-                dets.append(Detection(str(label), score, box))
-        with self._lock:
-            self._seq += 1
-            self._latest = DetectionFrame(seq=self._seq, captured_ms=now, inference_ms=float("nan"),
-                                          detections=tuple(dets), model_id=self.model_id)
+    def _grab(self):
+        return self._camera.capture(latest=True)
 
-    def latest_frame(self) -> Optional[DetectionFrame]:
-        with self._lock:
-            return self._latest
-
-    def health(self) -> dict:
-        ok = self._brick is not None
-        return {"ok": ok, "camera_ok": ok, "model_ok": ok, "model_id": self.model_id, "detail": self._error or "ok"}
-
-    def stop(self) -> None:
-        if self._brick is not None and hasattr(self._brick, "stop"):
-            try:
-                self._brick.stop()
-            except Exception:  # noqa: BLE001
-                pass
+    def _infer(self, bgr) -> list[Detection]:
+        import cv2
+        ok, jpg = cv2.imencode(".jpg", bgr, [cv2.IMWRITE_JPEG_QUALITY, 85])
+        answer = self._brick.detect(jpg.tobytes(), image_type="jpg") if ok else None
+        if answer is None:
+            raise RuntimeError("the AI brick gave no answer")
+        out = []
+        for d in answer["detection"]:
+            x1, y1, x2, y2 = (float(v) for v in d["bounding_box_xyxy"])
+            out.append(Detection(d["class_name"], float(d["confidence"]) / 100.0, (x1, y1, x2 - x1, y2 - y1)))
+        return out
